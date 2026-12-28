@@ -31,14 +31,13 @@ jobs:
       - name: Compile ramdisk.dmg
         run: sudo gmake -j$(sysctl -n hw.ncpu) ramdisk.dmg
 
-      - name: Compile binpack.dmg
-        run: sudo gmake -j$(sysctl -n hw.ncpu) binpack.dmg
+      # - name: Compile binpack.dmg
+      #   run: sudo gmake -j$(sysctl -n hw.ncpu) binpack.dmg
 
       - name: Prepare for upload
         run: |
           mkdir dist
           cp ramdisk.dmg dist/ramdisk.dmg
-          cp binpack.dmg dist/binpack.dmg
 
       - name: Upload a Build Artifact
         uses: actions/upload-artifact@v7.0.2
