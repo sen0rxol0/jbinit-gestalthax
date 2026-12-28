@@ -4,7 +4,6 @@ OBJECTS += remount_rdisk.o mountroot.o fakefs_check.o init_log.o
 OBJECTS += cores_init.o log.o patch_dyld_bridge.o clean_fakefs.o
 
 SUBDIRS = patch_dyld lib
-
 CFLAGS += -Os -nostdlib -fno-stack-protector -I.
 CFLAGS += --target=arm64-apple-ios15.0 -std=gnu17 -ffreestanding -U__nonnull
 LDFLAGS += -e __dyld_start -Wl,-dylinker -Wl,-dylinker_install_name,/usr/lib/dyld
