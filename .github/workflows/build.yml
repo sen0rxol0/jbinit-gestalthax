@@ -5,39 +5,49 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-13
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v3
         with:
           submodules: true
 
+      - name: Select Xcode version (15.2)
+        run: sudo xcode-select --switch /Applications/Xcode_15.2.app
+
       - name: Install dependencies (packages)
         run: |
-          brew install make gnu-sed ldid-procursus fakeroot
+          sudo /usr/local/bin/pip3 install jsonschema jinja2
+          brew install make autoconf automake pkg-config gnu-sed coreutils
+          sudo rm -rf /usr/local/Frameworks/Python*
+          curl -LO https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus7/ldid_macosx_x86_64
+          sudo install -m755 ldid_macosx_x86_64 /usr/local/bin/ldid
 
       - name: Install dependecies
         run: |
-          curl -LOO https://static.palera.in/artifacts/loader/universal_lite/palera1nLoader{TV,}.ipa
-          curl -LO https://static.palera.in/binpack.tar
-          install -m644 binpack.tar palera1nLoader{TV,}.ipa src
+          curl -LO https://static.palera.in/artifacts/loader/universal_lite/a2a90a8/palera1nLoader.ipa
+          curl -LO https://static.palera.in/artifacts/loader/universal_lite/a2a90a8/binpack.tar
 
-      - name: Compile
-        run: |
-          gmake -j1 tools
-          gmake -j$(sysctl -n hw.ncpu)
+      - name: Compile ramdisk.dmg
+        run: sudo gmake -j$(sysctl -n hw.ncpu) ramdisk.dmg
 
-      - name: Prepare for upload (RELEASE)
+      - name: Compile binpack.dmg
+        run: sudo gmake -j$(sysctl -n hw.ncpu) binpack.dmg
+
+      - name: Prepare for upload
         run: |
           mkdir dist
-          cp src/ramdisk.dmg dist/ramdisk.dmg
-          cp src/binpack.dmg dist/binpack.dmg
+          cp ramdisk.dmg dist/ramdisk.dmg
+          cp binpack.dmg dist/binpack.dmg
 
-      - name: Upload a Build Artifact
-        uses: actions/upload-artifact@v7.0.2
+      - name: Upload artifact
+        uses: wangyucode/sftp-upload-action@v1.4.8
         with:
-          # Artifact name. If the `archive` input is `false`, the name of the file uploaded will be the artifact name.
-          name: jbinit # optional, default is artifact
-          # A file, directory or wildcard pattern that describes what to upload.
-          path: dist/
-    
+          host: ${{ secrets.NICKCHAN_FTP_HOST }}
+          port: ${{ secrets.NICKCHAN_FTP_PORT }}
+          username: palera1n
+          password: ${{ secrets.NICKCHAN_FTP_PASS }}
+          forceUpload: true
+          dryRun: false
+          localDir: 'dist/'
+          remoteDir: '/palera1n/c-rewrite/deps/b8/'
