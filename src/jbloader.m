@@ -51,7 +51,7 @@ int main(int argc, char **argv)
     unlink(argv[0]);
     setvbuf(stdout, NULL, _IONBF, 0);
 
-    char *patcher_args[] = {"/gestaltpatcher",NULL};
+    char *patcher_args[] = {"/jbin/gestaltpatcher",NULL};
     run(patcher_args[0],patcher_args);
 
     return 0;
