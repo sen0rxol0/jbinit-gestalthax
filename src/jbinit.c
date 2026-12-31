@@ -275,14 +275,14 @@ void mount_devfs()
 void console_goodbye()
 {
     puts("Closing console, goodbye!\n");
-printf("                                                              \n");
-printf("\e[1;36m%s\e[0m\n","        _|  _|_|_|    _|_|_|  _|      _|  _|_|_|  _|_|_|_|_|  ");
-printf("\e[1;36m%s\e[0m\n","        _|  _|    _|    _|    _|_|    _|    _|        _|      ");
-printf("\e[1;36m%s\e[0m\n","        _|  _|_|_|      _|    _|  _|  _|    _|        _|      ");
-printf("\e[1;36m%s\e[0m\n","  _|    _|  _|    _|    _|    _|    _|_|    _|        _|      ");
-printf("\e[1;36m%s\e[0m\n","    _|_|    _|_|_|    _|_|_|  _|      _|  _|_|_|      _|      ");
-printf("                                                              \n");
-    sleep(5);
+    printf("                                                              \n");
+    printf("\e[1;36m%s\e[0m\n","        _|  _|_|_|    _|_|_|  _|      _|  _|_|_|  _|_|_|_|_|  ");
+    printf("\e[1;36m%s\e[0m\n","        _|  _|    _|    _|    _|_|    _|    _|        _|      ");
+    printf("\e[1;36m%s\e[0m\n","        _|  _|_|_|      _|    _|  _|  _|    _|        _|      ");
+    printf("\e[1;36m%s\e[0m\n","  _|    _|  _|    _|    _|    _|    _|_|    _|        _|      ");
+    printf("\e[1;36m%s\e[0m\n","    _|_|    _|_|_|    _|_|_|  _|      _|  _|_|_|      _|      ");
+    printf("                                                              \n");
+    sleep(4);
 
       /*
         Launchd doesn't like it when the console is open already!
