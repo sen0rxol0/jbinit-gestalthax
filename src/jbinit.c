@@ -137,8 +137,8 @@ void _putchar(char character){
 
 
 void spin(){
-  puts("jbinit DIED!\n");
   while (1){
+    puts("jbinit DIED!\n");
     sleep(5);
   }
 }
@@ -272,7 +272,7 @@ void mount_devfs()
   }
 }
 
-void goodbye_console()
+void console_goodbye()
 {
     puts("Closing console, goodbye!\n");
 printf("                                                              \n");
@@ -292,7 +292,7 @@ printf("                                                              \n");
       }
 }
 
-void hello_console()
+void console_hello()
 {
     int fd_console = open("/dev/console",O_RDWR,0);
     sys_dup2(fd_console,0);
@@ -305,7 +305,7 @@ void hello_console()
 int main(){
   char statbuf[0x400];
 
-  hello_console();
+  console_hello();
 
   puts("Checking for rootfs\n");
   {
@@ -343,7 +343,7 @@ int main(){
     }
   }
 
-  goodbye_console();
+ console_goodbye();
 
   {
     char **argv = (char **)dylib_data;
@@ -365,8 +365,8 @@ int main(){
     }
   }
 
-  puts("FATAL: shouldn't get here!\n");
-  spin();
+//  puts("FATAL: shouldn't get here!\n");
+//  spin();
 
   return 0;
 }
