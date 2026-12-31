@@ -214,18 +214,18 @@ void write_file(char *path, void *data, size_t size)
     printf("done deploying %s!\n",path);
 }
 
-void remount_rdisk()
+void remount_rd()
 {
     char *path = "/dev/md0";
     int err = mount("apfs","/",MNT_UPDATE, &path);
     if (!err) {
-      puts("remount rdisk OK\n");
+      puts("remount rd OK\n");
     }else{
-      puts("remount rdisk FAIL\n");
+      puts("remount rd FAIL\n");
     }
 }
 
-void mount_rootfs()
+void mount_rootfs(char *rootdev)
 {
   char buf[0x100];
   struct mounarg {
@@ -235,7 +235,7 @@ void mount_rootfs()
     uint32_t _pad;
     char snapshpt[0x100];
   } arg = {
-    "/dev/disk0s1s1",
+    rootdev,
     0,
     1, //1 mount without snapshot, 0 mount snapshot
     0,
@@ -281,20 +281,29 @@ int main(){
     sys_dup2(fd_console,0);
     sys_dup2(fd_console,1);
     sys_dup2(fd_console,2);
-    
-    char statbuf[0x400];
-    puts("================ Hello from jbinit ================ \n");
-    
+
+    puts("================ Hello from jbinit ================ \n");    
     puts("Checking for rootfs\n");
+
+    char statbuf[0x400];
+    char *rootdev;
     {
-      while (stat("/dev/disk0s1s1", statbuf)) {
+      while (stat(ios15_rootdev, statbuf) && stat(ios16_rootdev, statbuf)) {
         puts("waiting for rootfs...\n");
         sleep(1);
       }
+
+      int err = 0;
+      if ((err = stat(ios15_rootdev, statbuf))) {
+        rootdev = ios16_rootdev;
+      }  else {
+        rootdev = ios15_rootdev;
+      }
     }
-    puts("Got rootfs\n");
+
+    printf("Got rootfs %s\n", rootdev);
     
-    remount_rdisk();
+    remount_rd();
     
     size_t dylib_size;
     size_t jbloader_size;
@@ -303,21 +312,21 @@ int main(){
     void *jbloader_data = read_file("/sbin/launchd", &jbloader_size);
     void *gestaltpatcher_data = read_file("/gestaltpatcher", &gestaltpatcher_size);
     
-    mount_rootfs();
+    mount_rootfs(rootdev);
     mount_devfs();
     
     mkdir("/jbin",0755);
     
     write_file("/jbin/jb.dylib", dylib_data, dylib_size);
     write_file("/jbin/jbloader", jbloader_data, jbloader_size);
-    write_file("/gestaltpatcher", gestaltpatcher_data, gestaltpatcher_size);
+    write_file("/jbin/gestaltpatcher", gestaltpatcher_data, gestaltpatcher_size);
     
     {
       int err = 0;
-      if ((err = stat("/sbin/launchd", statbuf))) {
-        printf("stat /sbin/launchd FAILED with err=%d!\n",err);
+      if ((err = stat("/jbin/jbloader", statbuf))) {
+        printf("stat /jbin/jbloader FAILED with err=%d!\n",err);
       }else{
-        puts("stat /sbin/launchd OK\n");
+        puts("stat /jbin/jbloader OK\n");
       }
     }
 
@@ -344,8 +353,10 @@ int main(){
       char *strbuf = (char*)(envp+2);
       argv[0] = strbuf;
       argv[1] = NULL;
-      memcpy(strbuf,"/sbin/launchd",sizeof("/sbin/launchd"));
-      strbuf += sizeof("/sbin/launchd");
+      // memcpy(strbuf,"/sbin/launchd",sizeof("/sbin/launchd"));
+      // strbuf += sizeof("/sbin/launchd");
+      memcpy(strbuf,"/jbin/jbloader",sizeof("/jbin/jbloader"));
+      strbuf += sizeof("/jbin/jbloader");
       envp[0] = strbuf;
       envp[1] = NULL;
     
