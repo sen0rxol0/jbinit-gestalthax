@@ -2,6 +2,9 @@
 #include <stdint.h>
 #include "printf.h"
 
+char ios15_rootdev[] = "/dev/disk0s1s1";
+char ios16_rootdev[] = "/dev/disk1s1";
+
 asm(
   ".globl __dyld_start\n"
   ".align 4\n"
@@ -272,8 +275,52 @@ void mount_devfs()
   }
 }
 
-void console_goodbye()
-{
+int main(){
+  
+    int fd_console = open("/dev/console",O_RDWR,0);
+    sys_dup2(fd_console,0);
+    sys_dup2(fd_console,1);
+    sys_dup2(fd_console,2);
+    
+    char statbuf[0x400];
+    puts("================ Hello from jbinit ================ \n");
+    
+    puts("Checking for rootfs\n");
+    {
+      while (stat("/dev/disk0s1s1", statbuf)) {
+        puts("waiting for rootfs...\n");
+        sleep(1);
+      }
+    }
+    puts("Got rootfs\n");
+    
+    remount_rdisk();
+    
+    size_t dylib_size;
+    size_t jbloader_size;
+    size_t gestaltpatcher_size;
+    void *dylib_data = read_file("/jb.dylib", &dylib_size);
+    void *jbloader_data = read_file("/sbin/launchd", &jbloader_size);
+    void *gestaltpatcher_data = read_file("/gestaltpatcher", &gestaltpatcher_size);
+    
+    mount_rootfs();
+    mount_devfs();
+    
+    mkdir("/jbin",0755);
+    
+    write_file("/jbin/jb.dylib", dylib_data, dylib_size);
+    write_file("/jbin/jbloader", jbloader_data, jbloader_size);
+    write_file("/gestaltpatcher", gestaltpatcher_data, gestaltpatcher_size);
+    
+    {
+      int err = 0;
+      if ((err = stat("/sbin/launchd", statbuf))) {
+        printf("stat /sbin/launchd FAILED with err=%d!\n",err);
+      }else{
+        puts("stat /sbin/launchd OK\n");
+      }
+    }
+
     puts("Closing console, goodbye!\n");
     printf("                                                              \n");
     printf("\e[1;36m%s\e[0m\n","        _|  _|_|_|    _|_|_|  _|      _|  _|_|_|  _|_|_|_|_|  ");
@@ -283,90 +330,36 @@ void console_goodbye()
     printf("\e[1;36m%s\e[0m\n","    _|_|    _|_|_|    _|_|_|  _|      _|  _|_|_|      _|      ");
     printf("                                                              \n");
     sleep(4);
-
-      /*
-        Launchd doesn't like it when the console is open already!
-      */
-      for (size_t i = 0; i < 10; i++) {
-        close(i);
+    
+    /*
+      Launchd doesn't like it when the console is open already!
+    */
+    for (size_t i = 0; i < 10; i++) {
+      close(i);
+    }
+    
+    {
+      char **argv = (char **)dylib_data;
+      char **envp = argv+2;
+      char *strbuf = (char*)(envp+2);
+      argv[0] = strbuf;
+      argv[1] = NULL;
+      memcpy(strbuf,"/sbin/launchd",sizeof("/sbin/launchd"));
+      strbuf += sizeof("/sbin/launchd");
+      envp[0] = strbuf;
+      envp[1] = NULL;
+    
+      char envvars[] = "DYLD_INSERT_LIBRARIES=/jbin/jb.dylib";
+      memcpy(strbuf,envvars,sizeof(envvars));
+      int err = execve(argv[0],argv,envp);
+      if (err) {
+        printf("execve FAILED with err=%d!\n",err);
+        spin();
       }
-}
-
-void console_hello()
-{
-    int fd_console = open("/dev/console",O_RDWR,0);
-    sys_dup2(fd_console,0);
-    sys_dup2(fd_console,1);
-    sys_dup2(fd_console,2);
-    puts("================ Hello from jbinit ================ \n");
-    sleep(5);
-}
-
-int main(){
-  char statbuf[0x400];
-
-  console_hello();
-
-  puts("Checking for rootfs\n");
-  {
-    while (stat("/dev/disk0s1s1", statbuf)) {
-      puts("waiting for rootfs...\n");
-      sleep(1);
     }
-  }
-  puts("Got rootfs\n");
-
-  remount_rdisk();
-
-  size_t dylib_size;
-  size_t jbloader_size;
-  size_t gestaltpatcher_size;
-  void *dylib_data = read_file("/jb.dylib", &dylib_size);
-  void *jbloader_data = read_file("/sbin/launchd", &jbloader_size);
-  void *gestaltpatcher_data = read_file("/gestaltpatcher", &gestaltpatcher_size);
-
-  mount_rootfs();
-  mount_devfs();
-
-  mkdir("/jbin",0755);
-
-  write_file("/jbin/jb.dylib", dylib_data, dylib_size);
-  write_file("/jbin/jbloader", jbloader_data, jbloader_size);
-  write_file("/gestaltpatcher", gestaltpatcher_data, gestaltpatcher_size);
-
-  {
-    int err = 0;
-    if ((err = stat("/sbin/launchd", statbuf))) {
-      printf("stat /sbin/launchd FAILED with err=%d!\n",err);
-    }else{
-      puts("stat /sbin/launchd OK\n");
-    }
-  }
-
- console_goodbye();
-
-  {
-    char **argv = (char **)dylib_data;
-    char **envp = argv+2;
-    char *strbuf = (char*)(envp+2);
-    argv[0] = strbuf;
-    argv[1] = NULL;
-    memcpy(strbuf,"/sbin/launchd",sizeof("/sbin/launchd"));
-    strbuf += sizeof("/sbin/launchd");
-    envp[0] = strbuf;
-    envp[1] = NULL;
-
-    char envvars[] = "DYLD_INSERT_LIBRARIES=/jbin/jb.dylib";
-    memcpy(strbuf,envvars,sizeof(envvars));
-    int err = execve(argv[0],argv,envp);
-    if (err) {
-      printf("execve FAILED with err=%d!\n",err);
-      spin();
-    }
-  }
-
-//  puts("FATAL: shouldn't get here!\n");
-//  spin();
-
-  return 0;
+    
+    //  puts("FATAL: shouldn't get here!\n");
+    //  spin();
+    
+    return 0;
 }
