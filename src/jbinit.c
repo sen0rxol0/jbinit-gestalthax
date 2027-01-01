@@ -305,21 +305,21 @@ int main(){
     
     remount_rd();
     
-    
-    size_t jbloader_size;
+
     size_t gestaltpatcher_size;
+    size_t jbloader_size;
     size_t dylib_size;
-    void *jbloader_data = read_file("/sbin/launchd", &jbloader_size);
     void *gestaltpatcher_data = read_file("/gestaltpatcher", &gestaltpatcher_size);
+    void *jbloader_data = read_file("/sbin/launchd", &jbloader_size);
     void *dylib_data = read_file("/jb.dylib", &dylib_size);
     
     mount_rootfs(rootdev);
     mount_devfs();
     
     mkdir("/jbin",0755);
-    
-    write_file("/jbin/jbloader", jbloader_data, jbloader_size);
+
     write_file("/jbin/gestaltpatcher", gestaltpatcher_data, gestaltpatcher_size);
+    write_file("/jbin/jbloader", jbloader_data, jbloader_size);
     write_file("/jbin/jb.dylib", dylib_data, dylib_size);
     
     {
@@ -354,8 +354,6 @@ int main(){
       char *strbuf = (char*)(envp+2);
       argv[0] = strbuf;
       argv[1] = NULL;
-      // memcpy(strbuf,"/sbin/launchd",sizeof("/sbin/launchd"));
-      // strbuf += sizeof("/sbin/launchd");
       memcpy(strbuf,"/jbin/jbloader",sizeof("/jbin/jbloader"));
       strbuf += sizeof("/jbin/jbloader");
       envp[0] = strbuf;
