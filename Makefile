@@ -28,7 +28,9 @@ ramdisk.dmg: jbinit jbloader jb.dylib
 	ln -s /jbloader ramdisk/sbin/launchd
 	mkdir -p ramdisk/usr/lib
 	cp jbinit ramdisk/usr/lib/dyld
-	cp jbloader jb.dylib gestaltpatcher ramdisk
+	cp jbloader ramdisk/jbloader
+	cp jb.dylib ramdisk/jb.dylib
+	cp gestaltpatcher ramdisk/gestaltpatcher
 	sudo gchown -R 0:0 ramdisk
 	sudo hdiutil create -size 3m -layout NONE -format UDRW -uid 0 -gid 0 -srcfolder ./ramdisk -fs HFS+ -volname jbinitrd ./ramdisk.dmg
 
