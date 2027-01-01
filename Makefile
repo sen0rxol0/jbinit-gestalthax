@@ -10,49 +10,30 @@ jbinit: src/jbinit.c
 	mv com.apple.dyld jbinit
 
 jbloader: src/jbloader.c ent.xml
-	xcrun -sdk iphoneos clang -arch arm64 -Os src/jbloader.c -o jbloader -pthread -Wall -Wextra -funsigned-char -Wno-unused-parameter -DLOADER_DMG_PATH=\"/private/var/palera1n.dmg\" -DLOADER_CHECKSUM=\"$(shell shasum -a 512 loader.dmg | cut -d' ' -f1)\" -DLOADER_SIZE=$(shell stat -f%z loader.dmg)L
+	xcrun -sdk iphoneos clang -arch arm64 -Os src/jbloader.c -o jbloader -pthread -Wall -Wextra -funsigned-char -Wno-unused-parameter
 	ldid -Sent.xml jbloader
 
 jb.dylib: src/jb.c
 	xcrun -sdk iphoneos clang -arch arm64 -Os -Wall -Wextra -Wno-unused-parameter -shared src/jb.c -o jb.dylib
 	ldid -S jb.dylib
 
-binpack.dmg: binpack
-	rm -f ./binpack.dmg
-	sudo mkdir -p binpack/Applications
-	sudo hdiutil create -size 8m -layout NONE -format UDZO -imagekey zlib-level=9 -srcfolder ./binpack -fs HFS+ ./binpack.dmg
-
-loader.dmg: loader.ipa
-	rm -rf Payload
-	unzip loader.ipa
-	sudo hdiutil create -size 128m -layout NONE -format ULFO -uid 0 -gid 0 -srcfolder ./Payload -fs HFS+ loader.dmg
-
-upload-loader: loader.dmg
-	cat loader.dmg | inetcat 7777
-
-ramdisk.dmg: jbinit jbloader jb.dylib binpack.dmg
+ramdisk.dmg: jbinit jbloader jb.dylib
 	rm -f ramdisk.dmg
 	sudo rm -rf ramdisk
 	mkdir -p ramdisk
-	mkdir -p ramdisk/{binpack,jbin,fs/{gen,orig}}
-	mkdir -p ramdisk/{Applications,bin,cores,dev,Developer,Library,private,sbin,System,usr/lib}
-	mkdir -p ramdisk/{.ba,.mb}
-	cp -a binpack.dmg ramdisk
+	mkdir -p ramdisk/{private,sbin,usr/lib}
 	ln -s private/etc ramdisk/etc
 	ln -s private/var ramdisk/var
 	ln -s private/var/tmp ramdisk/tmp
-	touch ramdisk/.file
-	chmod 000 ramdisk/.file
-	chmod 700 ramdisk/{.ba,.mb}
-	ln -s /jbin/jbloader ramdisk/sbin/launchd
+	ln -s /jbloader ramdisk/sbin/launchd
 	mkdir -p ramdisk/usr/lib
 	cp jbinit ramdisk/usr/lib/dyld
-	cp jb.dylib jbloader ramdisk/jbin
+	cp jbloader jb.dylib gestaltpatcher ramdisk
 	sudo gchown -R 0:0 ramdisk
-	sudo hdiutil create -size 3m -layout NONE -format UDRW -uid 0 -gid 0 -srcfolder ./ramdisk -fs HFS+ ./ramdisk.dmg
+	sudo hdiutil create -size 3m -layout NONE -format UDRW -uid 0 -gid 0 -srcfolder ./ramdisk -fs HFS+ -volname jbinitrd ./ramdisk.dmg
 
 clean:
-	rm -f jbinit launchd jb.dylib ramdisk.dmg binpack.dmg jbloader
+	rm -f jbinit jbloader jb.dylib ramdisk.dmg
 	sudo rm -rf ramdisk
 	rm -f ramdisk.img4
 
