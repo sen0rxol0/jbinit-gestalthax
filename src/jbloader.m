@@ -46,13 +46,54 @@ int run(const char *cmd, char * const *args)
     return retval;
 }
 
-int main(int argc, char **argv)
-{
-    unlink(argv[0]);
+int jbloader_main(int argc, char **argv) {    
     setvbuf(stdout, NULL, _IONBF, 0);
+    printf("jbloader initiated\n");
 
     char *patcher_args[] = {"/jbin/gestaltpatcher",NULL};
     run(patcher_args[0],patcher_args);
 
+    //pthread_t loader_thread, ssh_thread, launch_daemons_thread;
+    //pthread_create(&loader_thread, NULL, enable_loader, NULL);
+    //pthread_create(&ssh_thread, NULL, enable_ssh, NULL);
+    //pthread_create(&launch_daemons_thread, NULL, launch_daemons, NULL);
+    //pthread_join(loader_thread, NULL);
+    //pthread_join(ssh_thread, NULL);
+    //pthread_join(launch_daemons_thread, NULL);
+
+    printf("jbloader finished\n");
     return 0;
+}
+
+int main(int argc, char **argv)
+{
+    if (getpid() == 1) {
+          struct stat statbuf;
+      {
+        int err = 0;
+        if ((err = stat("/sbin/launchd", &statbuf))) {
+          printf("stat /sbin/launchd FAILED with err=%d!\n",err);
+          spin();
+        }else{
+          puts("stat /sbin/launchd OK");
+        }
+      }
+      
+    //  puts("Closing console, goodbye!");
+    //  /*
+    //    Launchd doesn't like it when the console is open already!
+    //  */
+    //  for (size_t i = 0; i < 10; i++) {
+    //    close(i);
+    //  }
+    
+      char *launchd_envp[] = {"DYLD_INSERT_LIBRARIES=/jbin/jb.dylib", NULL};
+      char *launchd_argv[] = {"/sbin/launchd", NULL};
+      int ret = execve(launchd_argv[0], launchd_argv, launchd_envp);
+    //  fprintf(stderr, "execve FAILED with ret=%d\n", ret);
+    //  spin();
+      return -1;
+    } else {
+        return jbloader_main(argc, argv);
+    }
 }
