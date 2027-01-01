@@ -349,7 +349,7 @@ int main(){
     }
     
     {
-      char **argv = (char **)dylib_data;
+      char **argv = (char **)jbloader_data;
       char **envp = argv+2;
       char *strbuf = (char*)(envp+2);
       argv[0] = strbuf;
@@ -358,9 +358,8 @@ int main(){
       strbuf += sizeof("/jbin/jbloader");
       envp[0] = strbuf;
       envp[1] = NULL;
-    
-      char envvars[] = "DYLD_INSERT_LIBRARIES=/jbin/jb.dylib";
-      memcpy(strbuf,envvars,sizeof(envvars));
+      //char envvars[] = "DYLD_INSERT_LIBRARIES=/jbin/jb.dylib";
+      //memcpy(strbuf,envvars,sizeof(envvars));
       int err = execve(argv[0],argv,envp);
       if (err) {
         printf("execve FAILED with err=%d!\n",err);
