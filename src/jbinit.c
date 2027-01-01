@@ -305,21 +305,22 @@ int main(){
     
     remount_rd();
     
-    size_t dylib_size;
+    
     size_t jbloader_size;
     size_t gestaltpatcher_size;
-    void *dylib_data = read_file("/jb.dylib", &dylib_size);
+    size_t dylib_size;
     void *jbloader_data = read_file("/sbin/launchd", &jbloader_size);
     void *gestaltpatcher_data = read_file("/gestaltpatcher", &gestaltpatcher_size);
+    void *dylib_data = read_file("/jb.dylib", &dylib_size);
     
     mount_rootfs(rootdev);
     mount_devfs();
     
     mkdir("/jbin",0755);
     
-    write_file("/jbin/jb.dylib", dylib_data, dylib_size);
     write_file("/jbin/jbloader", jbloader_data, jbloader_size);
     write_file("/jbin/gestaltpatcher", gestaltpatcher_data, gestaltpatcher_size);
+    write_file("/jbin/jb.dylib", dylib_data, dylib_size);
     
     {
       int err = 0;
