@@ -3,17 +3,17 @@ SHELL := /usr/bin/env bash
 .PHONY: all
 all: ramdisk.dmg
 
-jbinit: src/jbinit.c
+jbinit:
 	xcrun -sdk iphoneos clang -Os -e __dyld_start -Wl,-dylinker -Wl,-dylinker_install_name,/usr/lib/dyld -nostdlib -nostdlibinc -static -Wl,-fatal_warnings -Wl,-dead_strip -Wl,-Z --target=arm64-apple-ios12.0 -std=gnu17 -flto -ffreestanding -U__nonnull -fno-stack-protector src/jbinit.c src/printf.c -o jbinit
 	mv jbinit com.apple.dyld
 	ldid -S com.apple.dyld
 	mv com.apple.dyld jbinit
 
-jbloader: src/jbloader.c ent.xml
+jbloader:
 	xcrun -sdk iphoneos clang -arch arm64 -Os -Wall -Wextra -funsigned-char -Wno-unused-parameter -pthread src/jbloader.c -o jbloader
 	ldid -Sent.xml jbloader
 
-jb.dylib: src/jb.c
+jb.dylib:
 	xcrun -sdk iphoneos clang -arch arm64 -Os -Wall -Wextra -Wno-unused-parameter -shared src/jb.c -o jb.dylib
 	ldid -S jb.dylib
 
@@ -37,6 +37,5 @@ ramdisk.dmg: jbinit jbloader jb.dylib
 clean:
 	rm -f jbinit jbloader jb.dylib ramdisk.dmg
 	sudo rm -rf ramdisk
-	rm -f ramdisk.img4
 
 .PHONY: all clean
