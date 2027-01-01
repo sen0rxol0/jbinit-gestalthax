@@ -10,7 +10,7 @@ jbinit: src/jbinit.c
 	mv com.apple.dyld jbinit
 
 jbloader: src/jbloader.c ent.xml
-	xcrun -sdk iphoneos clang -arch arm64 -Os src/jbloader.c -o jbloader -pthread -Wall -Wextra -funsigned-char -Wno-unused-parameter
+	xcrun -sdk iphoneos clang -arch arm64 -Os -Wall -Wextra -funsigned-char -Wno-unused-parameter -pthread src/jbloader.c -o jbloader
 	ldid -Sent.xml jbloader
 
 jb.dylib: src/jb.c
