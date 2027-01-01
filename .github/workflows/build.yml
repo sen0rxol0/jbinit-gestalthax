@@ -28,9 +28,6 @@ jobs:
       - name: Compile ramdisk.dmg
         run: sudo gmake -j$(sysctl -n hw.ncpu) ramdisk.dmg
 
-      # - name: Compile binpack.dmg
-      #   run: sudo gmake -j$(sysctl -n hw.ncpu) binpack.dmg
-
       - name: Prepare for upload
         run: |
           mkdir dist
@@ -39,9 +36,6 @@ jobs:
       - name: Upload a Build Artifact
         uses: actions/upload-artifact@v7.0.2
         with:
-          # Artifact name. If the `archive` input is `false`, the name of the file uploaded will be the artifact name.
-          name: jbinit # optional, default is artifact
-          # A file, directory or wildcard pattern that describes what to upload.
+          name: jbinit
           path:  dist/
-          # The desired behavior if no files are found using the provided path.
 
