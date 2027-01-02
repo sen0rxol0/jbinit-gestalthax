@@ -8,11 +8,11 @@ jbinit:
 	ldid -S -Icom.apple.dyld jbinit
 
 jbloader:
-	xcrun -sdk iphoneos clang -arch arm64 -Os -Wall -Wextra -funsigned-char -Wno-unused-parameter -pthread -framework IOKit -framework CoreFoundation -framework Foundation -lobjc src/jbloader.c -o jbloader
+	xcrun -sdk iphoneos clang -miphoneos-version-min=7.0 -arch arm64 -Os -Wall -Wextra -funsigned-char -Wno-unused-parameter -pthread -framework IOKit -framework CoreFoundation -framework Foundation -lobjc src/jbloader.c -o jbloader
 	ldid -Sent.xml jbloader
 
 jb.dylib:
-	xcrun -sdk iphoneos clang -arch arm64 -Os -Wall -Wextra -Wno-unused-parameter -shared src/jb.c -o jb.dylib
+	xcrun -sdk iphoneos clang -miphoneos-version-min=7.0 -arch arm64 -Os -Wall -Wextra -Wno-unused-parameter -shared src/jb.c -o jb.dylib
 	ldid -S jb.dylib
 
 ramdisk.dmg: jbinit jbloader jb.dylib
