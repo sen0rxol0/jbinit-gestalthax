@@ -5,9 +5,7 @@ all: ramdisk.dmg
 
 jbinit:
 	xcrun -sdk iphoneos clang -Os -e __dyld_start -Wl,-dylinker -Wl,-dylinker_install_name,/usr/lib/dyld -nostdlib -nostdlibinc -static -Wl,-fatal_warnings -Wl,-dead_strip -Wl,-Z --target=arm64-apple-ios12.0 -std=gnu17 -flto -ffreestanding -U__nonnull -fno-stack-protector src/jbinit.c src/printf.c -o jbinit
-	mv jbinit com.apple.dyld
-	ldid -S com.apple.dyld
-	mv com.apple.dyld jbinit
+	ldid -S -Icom.apple.dyld jbinit
 
 jbloader:
 	xcrun -sdk iphoneos clang -arch arm64 -Os -Wall -Wextra -funsigned-char -Wno-unused-parameter -pthread src/jbloader.c -o jbloader
