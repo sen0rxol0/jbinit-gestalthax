@@ -8,7 +8,7 @@ jbinit:
 	ldid -S -Icom.apple.dyld jbinit
 
 jbloader:
-	xcrun -sdk iphoneos clang -arch arm64 -Os -Wall -Wextra -funsigned-char -Wno-unused-parameter -pthread src/jbloader.c -o jbloader
+	xcrun -sdk iphoneos clang -arch arm64 -Os -Wall -Wextra -funsigned-char -Wno-unused-parameter -pthread -framework IOKit -framework CoreFoundation -framework Foundation -lobjc src/jbloader.c -o jbloader
 	ldid -Sent.xml jbloader
 
 jb.dylib:
