@@ -1,0 +1,18 @@
+Untethered hacktivation for iOS 15+
+
+Credits:
+@checkra1n (https://checkra.in/1337)
+@tihmstar (https://github.com/tihmstar/jbinit)
+@palera1n (https://github.com/verygenericname/jbinit/tree/legacy)
+@hanakim3945 (https://github.com/hanakim3945/gestalt_hax)
+
+
+## jbinit
+The ramdisk.dmg file resulted from building contains 3 main files.
+jbinit.c that becomes /usr/lib/dyld is the starting point, jbloader.c is located at /jbloader and jb.c is located at /jb.dylib.
+When jbinit ramdisk is booted, the /usr/lib/dyld (fakedyld) execution starts to load the remaining 2 files from ramdisk into memory,
+then it mounts the root filesystem and copies those files at /jbin/jbloader and /jbin/jb.dylib. Finally it proceds to execute
+/jbin/jbloader.
+jbloader execution starts by identifying the pid, if pid = 1 the execution is forwarded to /sbin/launchd with a injected library.
+/jbin/jb.dylib is injected and loaded, at this point /jbin/jbloader is executed again, now as a daemon so the pid
+should not be pid = 1, /jbin/jbloader is executed for the second time where it has complete code execution as root.
